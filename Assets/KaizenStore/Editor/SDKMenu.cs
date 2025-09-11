@@ -8,14 +8,14 @@ namespace KaizenStore
         [MenuItem("KaizenStore/Create/SDK Configuration")]
         public static void CreateSDKConfiguration()
         {
-            SDKConfiguration asset = ScriptableObject.CreateInstance<SDKConfiguration>();
+            MockAPIConfiguration asset = ScriptableObject.CreateInstance<MockAPIConfiguration>();
 
             if (!AssetDatabase.IsValidFolder("Assets/KaizenStore/Resources"))
             {
                 AssetDatabase.CreateFolder("Assets/KaizenStore", "Resources");
             }
 
-            AssetDatabase.CreateAsset(asset, "Assets/KaizenStore/Resources/KaizenSDKConfig.asset");
+            AssetDatabase.CreateAsset(asset, "Assets/KaizenStore/Resources/MockAPIConfiguration.asset");
             AssetDatabase.SaveAssets();
 
             EditorUtility.FocusProjectWindow();
