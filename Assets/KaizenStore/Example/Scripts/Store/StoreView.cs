@@ -35,7 +35,7 @@ namespace KaizenStore
         public void PopulateInitialData()
         {
             RedrawStoreView();
-            UpdateBalanceView(KaizenStore.Instance.GetBalance());
+            UpdateBalanceView(KaizenStore.Instance.GetWallet());
             UpdateInventoryView(KaizenStore.Instance.GetInventory());
             _statusText.text = "Welcome to the Kaizen Store!";
         }
@@ -45,6 +45,7 @@ namespace KaizenStore
             foreach (Transform child in _storeItemsContainer) Destroy(child.gameObject);
 
             var storeItems = KaizenStore.Instance.GetItems();
+            var currency = KaizenStore.Instance.GetWallet()?.currency;
             var storeButtons = new List<Button>();
 
             foreach (var item in storeItems)
@@ -68,7 +69,7 @@ namespace KaizenStore
             foreach (var item in inventory)
             {
                 InventoryItemView inventoryItem = Instantiate(_inventoryItemPrefab, _inventoryItemsContainer);
-                inventoryItem.Setup(item.name);
+                inventoryItem.Setup(item.name, item.image);
             }
         }
 

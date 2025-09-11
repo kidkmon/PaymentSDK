@@ -7,5 +7,6 @@ namespace KaizenStore
         public string name;
         public string description;
         public int price;
+        public string image;
     }
 }

@@ -8,7 +8,7 @@ namespace KaizenStore
 
         [SerializeField] private StoreView _storeView;
 
-        async void Start()
+        async  void Awake()
         {
             if (_apiConfig == null || _storeView == null)
             {

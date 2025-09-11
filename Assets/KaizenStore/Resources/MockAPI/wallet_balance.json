@@ -1,5 +1,6 @@
 {
     "address": "player-local",
-    "currency": "GOLD",
-    "balance": 200
+    "currency": "Gold",
+    "balance": 300,
+    "image": "coin_icon"
 }

@@ -5,13 +5,10 @@ using UnityEngine;
 
 namespace KaizenStore
 {
-    public sealed class KaizenStore
+    public sealed class KaizenStore 
     {
-        #region Singleton
-        private static readonly Lazy<KaizenStore> lazyInstance = new Lazy<KaizenStore>(() => new KaizenStore());
+        private static readonly Lazy<KaizenStore> lazyInstance = new(() => new KaizenStore());
         public static KaizenStore Instance => lazyInstance.Value;
-        private KaizenStore() { }
-        #endregion
 
         private StoreService _storeService;
         private WalletService _walletService;
@@ -23,6 +20,7 @@ namespace KaizenStore
         public event Action<IReadOnlyList<StoreItem>> OnInventoryUpdated;
         public event Action<string, TransactionStatus, string> OnTransactionUpdate;
 
+        private KaizenStore() { }
 
         public async Task InitializeAsync(MockAPIConfiguration config)
         {
@@ -54,7 +52,7 @@ namespace KaizenStore
         }
 
         public IReadOnlyList<StoreItem> GetItems() => _storeService.GetAvailableItems();
-        public Wallet GetBalance() => _walletService.Wallet;
+        public Wallet GetWallet() => _walletService.Wallet;
         public IReadOnlyList<StoreItem> GetInventory() => _inventoryService.OwnedItems;
 
         public async Task Purchase(string itemId)
@@ -73,7 +71,7 @@ namespace KaizenStore
             if (status == TransactionStatus.Confirmed)
             {
                 message = "Purchase Successful!";
-                OnBalanceUpdated?.Invoke(GetBalance());
+                OnBalanceUpdated?.Invoke(GetWallet());
                 OnInventoryUpdated?.Invoke(GetInventory());
             }
             else if (status == TransactionStatus.Failed)

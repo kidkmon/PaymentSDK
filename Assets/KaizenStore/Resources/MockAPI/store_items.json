@@ -1,20 +1,23 @@
 [
     {
         "id": "item001",
-        "name": "Iron Sword",
+        "name": "Golden Sword",
         "description": "Reliable close-combat blade.",
-        "price": 100
+        "price": 100,
+        "image": "golden_sword"
     },
     {
         "id": "item002",
         "name": "Healing Potion",
         "description": "Restores 50 HP.",
-        "price": 50
+        "price": 50,
+        "image": "healing_potion"
     },
     {
         "id": "item003",
         "name": "Leather Armor",
         "description": "Basic defense boost.",
+        "image": "leather_armor",
         "price": 150
     }
 ]
