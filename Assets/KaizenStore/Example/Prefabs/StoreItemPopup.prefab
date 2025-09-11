@@ -632,6 +632,7 @@ MonoBehaviour:
   _iconImage: {fileID: 4108848585026272783}
   _buyButton: {fileID: 6500111070809814609}
   _closeButton: {fileID: 7821448814146831809}
+  _itemPopupContainer: {fileID: 1865891322444634585}
 --- !u!1 &6073158349447079984
 GameObject:
   m_ObjectHideFlags: 0

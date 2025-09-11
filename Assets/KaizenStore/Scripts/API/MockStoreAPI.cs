@@ -56,7 +56,7 @@ namespace KaizenStore
         
         await Task.Delay(Random.Range(150, 300));
         string txId = $"tx-{System.Guid.NewGuid().ToString()[..4]}";
-        string finalStatus = Random.value > 0.15f ? "confirmed" : "failed";
+        string finalStatus = Random.Range(0f, 1f) > _config.FailureRate ? "confirmed" : "failed";
         _mockTransactionStates[txId] = (finalStatus, 0);
 
         var transaction = new Transaction { txId = txId, status = "pending", itemId = request.itemId, amount = itemPrice };
@@ -65,7 +65,7 @@ namespace KaizenStore
 
     public async Task<APIResponse<TransactionStatusResponse>> GetTransactionStatusAsync(string txId)
     {
-        await Task.Delay(Random.Range(_config.minProcessingDelayMs, _config.maxProcessingDelayMs));
+        await Task.Delay(Random.Range(_config.MinProcessingDelayMs, _config.MaxProcessingDelayMs));
 
         if (_mockTransactionStates.TryGetValue(txId, out var state))
         {

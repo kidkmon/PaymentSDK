@@ -1,3 +1,5 @@
+using System;
+using System.Collections;
 using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
@@ -7,9 +9,20 @@ namespace KaizenStore
 {
     public class StoreView : MonoBehaviour
     {
-        [Header("UI References")]
+        [Header("Balance References")]
         [SerializeField] private TextMeshProUGUI _balanceText;
+        [SerializeField] private Image _balanceImage;
+
+        [Header("Status References")]
         [SerializeField] private TextMeshProUGUI _statusText;
+
+        [Header("Store References")]
+        [SerializeField] private Button _addCashButton;
+
+        [Header("Inventory References")]
+        [SerializeField] private Button _resetInventoryButton;
+
+        [Header("Containers")]
         [SerializeField] private RectTransform _storeItemsContainer;
         [SerializeField] private RectTransform _inventoryItemsContainer;
         [SerializeField] private Button[] _buyButtonsToDisable;
@@ -17,6 +30,22 @@ namespace KaizenStore
         [Header("UI Prefabs")]
         [SerializeField] private StoreItemView _storeItemPrefab;
         [SerializeField] private InventoryItemView _inventoryItemPrefab;
+
+        [Header("Popup")]
+        [SerializeField] private StoreItemPopupView _itemPopupView;
+
+        public Action OnAddBalanceButtonClicked;
+        public Action OnResetInventoryButtonClicked;
+
+        void Start()
+        {
+            _itemPopupView.gameObject.SetActive(false);
+            _addCashButton.gameObject.SetActive(true);
+            _resetInventoryButton.gameObject.SetActive(true);
+
+            _addCashButton.onClick.AddListener(() => OnAddBalanceButtonClicked?.Invoke());
+            _resetInventoryButton.onClick.AddListener(() => OnResetInventoryButtonClicked?.Invoke());
+        }
 
         void OnEnable()
         {
@@ -37,7 +66,7 @@ namespace KaizenStore
             RedrawStoreView();
             UpdateBalanceView(KaizenStore.Instance.GetWallet());
             UpdateInventoryView(KaizenStore.Instance.GetInventory());
-            _statusText.text = "Welcome to the Kaizen Store!";
+            _statusText.text = "Kaizen Store!";
         }
 
         private void RedrawStoreView()
@@ -45,13 +74,12 @@ namespace KaizenStore
             foreach (Transform child in _storeItemsContainer) Destroy(child.gameObject);
 
             var storeItems = KaizenStore.Instance.GetItems();
-            var currency = KaizenStore.Instance.GetWallet()?.currency;
             var storeButtons = new List<Button>();
 
             foreach (var item in storeItems)
             {
                 StoreItemView storeItem = Instantiate(_storeItemPrefab, _storeItemsContainer);
-                storeItem.Setup(item, HandleBuyRequest);
+                storeItem.Setup(item, OpenStoreItemPopup);
                 storeButtons.Add(storeItem.GetBuyButton());
             }
             _buyButtonsToDisable = storeButtons.ToArray();
@@ -60,10 +88,13 @@ namespace KaizenStore
         private void UpdateBalanceView(Wallet wallet)
         {
             if (wallet != null)
-                _balanceText.text = $"Balance: {wallet.balance} {wallet.currency}";
+            {
+                _balanceText.text = $"Balance: {wallet.balance}";
+                _balanceImage.sprite = Resources.Load<Sprite>(wallet.image);
+            }
         }
 
-        private void UpdateInventoryView(IReadOnlyList<StoreItem> inventory)
+        private void UpdateInventoryView(IReadOnlyList<InventoryItem> inventory)
         {
             foreach (Transform child in _inventoryItemsContainer) Destroy(child.gameObject);
             foreach (var item in inventory)
@@ -85,12 +116,21 @@ namespace KaizenStore
             else // Confirmed or Failed
             {
                 SetBuyButtonsInteractable(true);
+                StartCoroutine(ResetTransactionStatus());
             }
+        }
+
+        private void OpenStoreItemPopup(StoreItem item)
+        {
+            AudioManager.Instance.PlayClickSound();
+            _itemPopupView.gameObject.SetActive(true);
+            _itemPopupView.Setup(item, HandleBuyRequest);
         }
 
         private async void HandleBuyRequest(string itemId)
         {
             await KaizenStore.Instance.Purchase(itemId);
+            _itemPopupView.gameObject.SetActive(false);
         }
 
         private void SetBuyButtonsInteractable(bool isInteractable)
@@ -100,5 +140,12 @@ namespace KaizenStore
                 if (button != null) button.interactable = isInteractable;
             }
         }
+
+        private IEnumerator ResetTransactionStatus()
+        {
+            yield return new WaitForSeconds(2f);
+            _statusText.text = "Kaizen Store!";
+        }
+
     }
 }

@@ -5,7 +5,7 @@ using UnityEngine;
 
 namespace KaizenStore
 {
-    public sealed class KaizenStore 
+    public sealed class KaizenStore
     {
         private static readonly Lazy<KaizenStore> lazyInstance = new(() => new KaizenStore());
         public static KaizenStore Instance => lazyInstance.Value;
@@ -17,7 +17,7 @@ namespace KaizenStore
         private bool _isInitialized = false;
 
         public event Action<Wallet> OnBalanceUpdated;
-        public event Action<IReadOnlyList<StoreItem>> OnInventoryUpdated;
+        public event Action<IReadOnlyList<InventoryItem>> OnInventoryUpdated;
         public event Action<string, TransactionStatus, string> OnTransactionUpdate;
 
         private KaizenStore() { }
@@ -53,7 +53,8 @@ namespace KaizenStore
 
         public IReadOnlyList<StoreItem> GetItems() => _storeService.GetAvailableItems();
         public Wallet GetWallet() => _walletService.Wallet;
-        public IReadOnlyList<StoreItem> GetInventory() => _inventoryService.OwnedItems;
+        public bool CanBuyItem(int price) => _walletService.HasEnoughFunds(price);
+        public IReadOnlyList<InventoryItem> GetInventory() => _inventoryService.OwnedItems;
 
         public async Task Purchase(string itemId)
         {
@@ -65,18 +66,41 @@ namespace KaizenStore
             await _transactionService.ProcessPurchase(itemId);
         }
 
+        public void AddBalance(int amount)
+        {
+            if (!_isInitialized)
+            {
+                Debug.LogError("[KaizenStore] Store must be initialized before adding cash.");
+                return;
+            }
+            _walletService.AddBalance(amount);
+            OnBalanceUpdated?.Invoke(GetWallet());
+        }
+
+        public void ResetInventory()
+        {
+            if (!_isInitialized)
+            {
+                Debug.LogError("[KaizenStore] Store must be initialized before resetting inventory.");
+                return;
+            }
+            _inventoryService.ResetInventory();
+            OnInventoryUpdated?.Invoke(GetInventory());
+        }
+
         private void HandleTransactionStatusChange(string txId, TransactionStatus status)
         {
             string message = "";
             if (status == TransactionStatus.Confirmed)
             {
                 message = "Purchase Successful!";
+                AudioManager.Instance.PlayBuyItemSound();
                 OnBalanceUpdated?.Invoke(GetWallet());
                 OnInventoryUpdated?.Invoke(GetInventory());
             }
             else if (status == TransactionStatus.Failed)
             {
-                message = "Purchase Failed. Please try again.";
+                message = "Purchase Failed.\nPlease try again.";
             }
 
             OnTransactionUpdate?.Invoke(txId, status, message);

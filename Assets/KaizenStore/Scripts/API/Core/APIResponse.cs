@@ -12,7 +12,7 @@ namespace KaizenStore
         {
             IsSuccess = isSuccess;
             Data = data;
-            ErrorMessage = errorMessage;
+            ErrorMessage = errorMessage ?? string.Empty;
             StatusCode = statusCode;
         }
 

@@ -12,5 +12,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 3945281d21a4cf940a89cd2c56f2de80, type: 3}
   m_Name: MockAPIConfiguration
   m_EditorClassIdentifier: 
-  minProcessingDelayMs: 800
-  maxProcessingDelayMs: 1500
+  MinProcessingDelayMs: 800
+  MaxProcessingDelayMs: 1500
+  FailureRate: 0.3
